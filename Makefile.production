@@ -1,0 +1,60 @@
+# StdX Shield Production Build Configuration
+#
+# USAGE:
+#   make -f Makefile.production        # Build with production settings
+#   make -f Makefile.production clean  # Clean production build
+#
+# SECURITY FEATURES ENABLED:
+#   - STDX_RELEASE_BUILD=1      : Disables SGX_DEBUG_FLAG
+#   - STDX_PRODUCTION_MODE=1    : Disables test KDK generation
+#   - STDX_DEBUG=0              : Compiles out debug printf statements
+#   - DisableDebug=1            : Enclave config disables debug mode
+#   - Optimizations enabled     : -O2 for performance
+
+# Force production settings
+SGX_DEBUG := 0
+SGX_MODE := HW
+SGX_PRERELEASE := 0
+
+# Security defines for production
+PRODUCTION_DEFINES := -DSTDX_RELEASE_BUILD=1 -DSTDX_PRODUCTION_MODE=1 -DSTDX_DEBUG=0
+
+# Use production enclave config (with DisableDebug=1)
+Enclave_Config_File := Enclave/Enclave.config.production.xml
+
+# Include base Makefile
+include Makefile
+
+# Override App C flags to include production defines
+App_C_Flags += $(PRODUCTION_DEFINES)
+App_Cpp_Flags += $(PRODUCTION_DEFINES)
+
+# Override Enclave C flags to include production defines  
+Enclave_C_Flags += $(PRODUCTION_DEFINES)
+Enclave_Cpp_Flags += $(PRODUCTION_DEFINES)
+
+# Production target with verification
+.PHONY: production verify-production
+
+production: all
+	@echo ""
+	@echo "=============================================="
+	@echo "  PRODUCTION BUILD COMPLETE"
+	@echo "=============================================="
+	@echo "  SGX_DEBUG:              $(SGX_DEBUG)"
+	@echo "  SGX_MODE:               $(SGX_MODE)"
+	@echo "  STDX_RELEASE_BUILD:     1"
+	@echo "  STDX_PRODUCTION_MODE:   1"
+	@echo "  STDX_DEBUG:             0"
+	@echo "  Enclave Config:         $(Enclave_Config_File)"
+	@echo "=============================================="
+	@echo ""
+	@echo "NOTE: For HW_RELEASE mode, sign the enclave with"
+	@echo "      your production signing key before deployment."
+	@echo ""
+
+verify-production:
+	@echo "Verifying production build settings..."
+	@grep -q "DisableDebug>1" $(Enclave_Config_File) || (echo "ERROR: DisableDebug not set to 1 in enclave config" && exit 1)
+	@echo "Enclave debug mode disabled"
+	@echo "Production build verified"

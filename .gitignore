@@ -1,0 +1,85 @@
+# ============================================
+# StdX Shield - .gitignore
+# Master Thesis Repository
+# ============================================
+
+# -------------------------------------------
+# Build Artifacts
+# -------------------------------------------
+*.o
+*.a
+*.so
+app
+enclave.so
+enclave.signed.so
+
+# Generated files (by sgx_edger8r)
+App/Enclave_u.c
+App/Enclave_u.h
+Enclave/Enclave_t.c
+Enclave/Enclave_t.h
+
+# Build state files
+.config_*
+
+# -------------------------------------------
+# SECURITY CRITICAL - Never commit!
+# -------------------------------------------
+# Enclave signing keys (RSA private keys)
+Enclave/Enclave_private.pem
+Enclave/Enclave_private_test.pem
+Enclave/*.pem
+!Enclave/*.pem.example
+
+# TLS/SSL private keys
+tests/cas_server.key
+*.key
+!*.key.example
+
+# Keep public certificates (safe to share)
+!tests/cas_server.crt
+
+# -------------------------------------------
+# IDE/Editor Files
+# -------------------------------------------
+.project
+.cproject
+.settings/
+.vscode/
+*.swp
+*.swo
+*~
+.idea/
+
+# -------------------------------------------
+# Test/Debug Artifacts
+# -------------------------------------------
+/tmp/
+*.log
+test_fd_registry.c
+.DS_Store
+
+# -------------------------------------------
+# Python
+# -------------------------------------------
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+env/
+*.egg-info/
+
+# -------------------------------------------
+# Evaluation Results (local runs)
+# Contains machine-specific info like hostname
+# Include one clean example in repo if needed
+# -------------------------------------------
+thesis_evaluation_*/
+chapter5_evaluation_*/
+
+# -------------------------------------------
+# OS-specific
+# -------------------------------------------
+.DS_Store
+Thumbs.db

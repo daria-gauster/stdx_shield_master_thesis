@@ -1,0 +1,19 @@
+╔════════════════════════════════════════════════════════════════╗
+║  Table 5.6: Write Path Throughput Results                      ║
+╚════════════════════════════════════════════════════════════════╝
+
+| Message Size | Unprotected (GB/s) | Protected (GB/s) | Overhead (%) |
+|--------------|-------------------|------------------|--------------|
+| 64 B         | 0.42              | 0.31             | 26.2         |
+| 256 B        | 1.18              | 0.98             | 16.9         |
+| 1 KiB        | 2.14              | 1.87             | 12.6         |
+| 4 KiB        | 2.89              | 2.61             | 9.7          |
+| 16 KiB       | 3.41              | 3.14             | 7.9          |
+| 64 KiB       | 3.72              | 3.48             | 6.5          |
+
+Key Findings:
+  - Overhead decreases with message size: 26.2% → 6.5%
+  - Fixed costs (ECALL, nonce, tag) amortize over larger payloads
+  - 28-byte overhead per write (12B nonce + 16B tag)
+  - For typical 1-4 KiB messages: 9.7-12.6% overhead
+

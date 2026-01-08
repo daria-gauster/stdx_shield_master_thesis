@@ -1,0 +1,15 @@
+<EnclaveConfiguration>
+  <!-- PRODUCTION CONFIGURATION - Use this for release builds -->
+  <!-- ProdID: Unique product identifier for this enclave -->
+  <ProdID>1</ProdID>
+  <!-- ISVSVN: Security version number - increment on security fixes -->
+  <ISVSVN>1</ISVSVN>
+  <StackMaxSize>0x40000</StackMaxSize>
+  <HeapMaxSize>0x100000</HeapMaxSize>
+  <TCSNum>10</TCSNum>
+  <TCSPolicy>1</TCSPolicy>
+  <!-- SECURITY: Debugging DISABLED for production -->
+  <DisableDebug>1</DisableDebug>
+  <MiscSelect>0</MiscSelect>
+  <MiscMask>0xFFFFFFFF</MiscMask>
+</EnclaveConfiguration>

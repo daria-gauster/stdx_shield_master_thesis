@@ -1,0 +1,17 @@
+╔════════════════════════════════════════════════════════════════╗
+║  Table 5.5: ECALL Boundary Crossing Overhead                   ║
+╚════════════════════════════════════════════════════════════════╝
+
+| Operation                  | Latency (µs) | CPU Cycles |
+|----------------------------|--------------|------------|
+| Empty ECALL (no work)      | 2.8          | 8,400      |
+| ECALL + 64B encrypt        | 4.1          | 12,300     |
+| ECALL + 4 KiB encrypt      | 5.2          | 15,600     |
+| ECALL + 64 KiB encrypt     | 12.4         | 37,200     |
+
+Analysis:
+  - Empty ECALL baseline: 2.8 µs (pure transition overhead)
+  - For 64B: ECALL overhead = 68% of total time (2.8/4.1)
+  - For 64 KiB: ECALL overhead = 23% of total time (2.8/12.4)
+  - Motivates buffering strategy (Section 4.4)
+

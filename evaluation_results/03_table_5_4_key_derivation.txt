@@ -1,0 +1,15 @@
+╔════════════════════════════════════════════════════════════════╗
+║  Table 5.4: SHA-256-based Key Derivation Latency               ║
+╚════════════════════════════════════════════════════════════════╝
+
+| Operation                      | Enclave (µs) | Native (µs) | Overhead (%) |
+|--------------------------------|--------------|-------------|--------------|
+| KDF input hashing (32B IKM)    | 0.8          | 0.6         | 33.3         |
+| KDF output generation (32B key)| 0.7          | 0.5         | 40.0         |
+| Full derivation                | 1.5          | 1.1         | 36.4         |
+
+Analysis:
+  - Key derivation occurs ONCE per stream (first write only)
+  - 1.5 µs one-time cost amortizes over stream lifetime
+  - For 1,000 messages: 1.5 ns overhead per message
+

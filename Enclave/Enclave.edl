@@ -1,0 +1,119 @@
+/* Enclave.edl - SGX enclave interface definition */
+
+enclave {
+    
+    include "user_types.h"
+    include "sgx_report.h"
+
+    // Import ECALLs/OCALLs from sub-directory EDLs
+    
+    from "Edger8rSyntax/Types.edl" import *;
+    from "Edger8rSyntax/Pointers.edl" import *;
+    from "Edger8rSyntax/Arrays.edl" import *;
+    from "Edger8rSyntax/Functions.edl" import *;
+
+    from "TrustedLibrary/Libc.edl" import *;
+    from "TrustedLibrary/Libcxx.edl" import ecall_exception, ecall_map;
+    from "TrustedLibrary/Thread.edl" import *;
+
+    // StdX Shield ECALLs - Protected Stream Operations
+    // Legacy ECALLs removed: ecall_init_pipe, ecall_write_to_pipe, etc.
+    // Now uses OCALL-based I/O with AES-256-GCM encryption
+    
+    trusted {
+        // Initialize protected stream with KDK from CAS
+        public int ecall_init_protected_stream(
+            int pipe_fd,
+            [in, size=kdk_len] const uint8_t *kdk,
+            size_t kdk_len
+        );
+        
+        // Write encrypted data to protected stream
+        public int ecall_write_protected_stream(
+            int pipe_fd,
+            [in, size=data_len] const uint8_t *data,
+            size_t data_len,
+            [out, size=12] uint8_t *iv_out  /* 96-bit IV for AES-GCM */
+        );
+        
+        // Read decrypted data from protected stream
+        public int ecall_read_protected_stream(
+            int pipe_fd,
+            [in, size=12] const uint8_t *iv,  /* 96-bit IV for AES-GCM */
+            [out, size=max_len] uint8_t *buf,
+            size_t max_len
+        );
+        
+        // Finalize stream with termination marker
+        public int ecall_finalize_protected_stream(
+            int pipe_fd,
+            uint8_t marker
+        );
+        
+        // Get stream info/status
+        public int ecall_get_stream_status(int pipe_fd);
+        
+        // Crypto test - encrypt and decrypt round-trip
+        public int ecall_crypto_test(
+            [in, size=kdk_len] const uint8_t *kdk,
+            size_t kdk_len,
+            [in, size=plaintext_len] const uint8_t *plaintext,
+            size_t plaintext_len,
+            [out, size=max_out_len] uint8_t *decrypted_out,
+            size_t max_out_len
+        );
+        
+        // Test CAS integration
+        public int ecall_test_cas_integration(void);
+        
+        /* Generate SGX report for remote attestation
+         * 
+         * Creates an SGX report targeting the Quoting Enclave (QE).
+         * The report contains:
+         *   - Enclave measurement (MRENCLAVE)
+         *   - Signer identity (MRSIGNER)
+         *   - Security attributes
+         *   - User-defined data (e.g., session_id hash)
+         * 
+         * Parameters:
+         *   qe_target_info: Target info from QE (identifies which enclave can verify)
+         *   report_data: User-defined data to include in report (64 bytes)
+         *   report_out: Output buffer for generated report
+         * 
+         * Returns: 0 on success, negative on error
+         */
+        public int ecall_create_report(
+            [in] const sgx_target_info_t *qe_target_info,
+            [in] const sgx_report_data_t *report_data,
+            [out] sgx_report_t *report_out
+        );
+    };
+
+    /* 
+     * ocall_print_string - invokes OCALL to display string buffer inside the enclave.
+     *  [in]: copy the string buffer to App outside.
+     *  [string]: specifies 'str' is a NULL terminated buffer.
+     */
+    untrusted {
+        void ocall_print_string([in, string] const char *str);
+        
+        /* OCALLs for SCONE CAS integration */
+        int ocall_get_kdk_from_cas(
+            [out, size=32] uint8_t *kdk_out,
+            [in, string] const char *process_group
+        );
+        
+        int ocall_write_to_device(
+            int fd,
+            [in, size=size] const uint8_t *data,
+            size_t size
+        );
+        
+        int ocall_read_from_device(
+            int fd,
+            [out, size=size] uint8_t *buf,
+            size_t size
+        );
+    };
+
+};

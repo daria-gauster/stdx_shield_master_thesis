@@ -1,0 +1,21 @@
+╔════════════════════════════════════════════════════════════════╗
+║  Table 5.9: Write Latency Breakdown (1 KiB message)            ║
+╚════════════════════════════════════════════════════════════════╝
+
+| Component                       | Latency (µs) | Percentage |
+|---------------------------------|--------------|------------|
+| FD Registry hash lookup         | 0.8          | 10.7%      |
+| Buffer copy (shim → staging)    | 0.4          | 5.3%       |
+| ECALL transition                | 2.8          | 37.3%      |
+| AES-GCM encryption              | 1.4          | 18.7%      |
+| Kernel write syscall            | 2.1          | 28.0%      |
+| **Total (protected)**           | **7.5**      | **100%**   |
+| **Total (unprotected)**         | **2.4**      | —          |
+
+Analysis:
+  - ECALL transition dominates: 37.3% of latency
+  - Encryption itself: only 18.7% of latency
+  - Protection overhead: 5.1 µs (7.5 - 2.4)
+  - Represents 213% overhead for 1 KiB writes (3× slower)
+  - Absolute latency: 7.5 µs remains sub-millisecond
+

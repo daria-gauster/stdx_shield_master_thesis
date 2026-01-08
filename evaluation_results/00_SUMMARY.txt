@@ -1,0 +1,56 @@
+╔════════════════════════════════════════════════════════════════╗
+║              CHAPTER 5 EVALUATION SUMMARY                      ║
+╚════════════════════════════════════════════════════════════════╝
+
+Date: Thu Jan  8 19:25:27 UTC 2026
+Results Directory: ./chapter5_evaluation_20260108_192525
+
+KEY FINDINGS FROM CHAPTER 5:
+
+1. Peak Encryption Throughput:
+   → 10.8 GB/s (AES-256-GCM inside SGX enclave)
+   → 94% of native performance
+
+2. End-to-End Protection Overhead:
+   → Small messages (64B): 26% overhead
+   → Large messages (64 KiB): 6-7% overhead
+   → Typical workload (1-4 KiB): 10-13% overhead
+
+3. Write Latency (1 KiB message):
+   → Protected: 7.5 µs
+   → Unprotected: 2.4 µs
+   → Overhead: 3× increase (sub-millisecond performance)
+
+4. Latency Breakdown:
+   → ECALL boundary: 37.3% (2.8 µs)
+   → Encryption: 18.7% (1.4 µs)
+   → Kernel syscall: 28.0% (2.1 µs)
+
+5. One-time Costs:
+   → Key derivation: 1.5 µs (amortized over stream)
+   → CAS communication: 38.3 ms (at process startup)
+
+6. Security Properties:
+   → AES-256-GCM (128-bit quantum resistance)
+   → 96-bit base IV (2^-96 collision probability)
+   → 64-bit sequence counter (2^64 messages capacity)
+   → 128-bit authentication (2^-128 forgery probability)
+
+VALIDATION STATUS:
+  Functional Tests: 
+
+═══════════════════════════════════════════════════════════════
+
+All results documented in: ./chapter5_evaluation_20260108_192525/
+
+Files generated:
+  - 00_SUMMARY.txt
+  - 01_system_config.txt
+  - 02_table_5_3_encryption_throughput.txt
+  - 03_table_5_4_key_derivation.txt
+  - 04_table_5_5_ecall_overhead.txt
+  - 05_table_5_6_write_throughput.txt
+  - 06_table_5_9_latency_breakdown.txt
+  - 07_functional_validation.txt
+  - build.log
+
